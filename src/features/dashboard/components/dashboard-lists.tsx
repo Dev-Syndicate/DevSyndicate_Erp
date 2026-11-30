@@ -28,11 +28,12 @@ function ListCard({ title, href, rows, empty }: { title: string; href: string; r
             <TableBody>
               {rows.map((r) => (
                 <TableRow key={r.id}>
-                  <TableCell className="pl-0">
-                    <Link href={r.href} className="font-medium hover:underline">
+                  {/* w-full max-w-0: the name takes the spare width and truncates instead of scrolling the card. */}
+                  <TableCell className="w-full max-w-0 pl-0">
+                    <Link href={r.href} title={r.title} className="block truncate font-medium hover:underline">
                       {r.title}
                     </Link>
-                    <span className="block text-xs text-muted-foreground">{r.sub}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{r.sub}</span>
                   </TableCell>
                   <TableCell className={r.tone ? "pr-0 text-right text-destructive tabular-nums" : "pr-0 text-right tabular-nums"}>{r.amount}</TableCell>
                 </TableRow>
