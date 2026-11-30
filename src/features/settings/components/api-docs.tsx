@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -126,7 +125,7 @@ export function ApiDocs() {
             <Rows
               head={["Header", "Notes"]}
               rows={[
-                ["Authorization: Bearer <key>", "Required. Generate it on the Integrations page; it's shown once and regenerating revokes the old key."],
+                ["Authorization: Bearer <key>", "Required. An admin generates it in Settings → Integrations; it's shown once and regenerating revokes the old key."],
                 ["Content-Type: application/json", "Required."],
                 ["X-Visitor-IP", "Recommended. The visitor's IP for the per-visitor limit; only a salted hash is stored."],
               ]}
@@ -169,11 +168,7 @@ export function ApiDocs() {
           <CardTitle>Claude connector (MCP)</CardTitle>
           <CardDescription>
             Remote MCP server at <code className="font-mono">{BASE}/api/mcp</code>. In Claude, add it under Settings → Connectors → Add custom connector,
-            then sign in to the ERP and click Allow. Claude works as you, with your role&apos;s permissions; every change is in the{" "}
-            <Link href="/settings/audit-logs" className="underline underline-offset-4">
-              audit log
-            </Link>
-            .
+            then sign in to the ERP and click Allow. Claude works as you, with your role&apos;s permissions; every change is in the audit log.
           </CardDescription>
         </CardHeader>
         <CardContent>
