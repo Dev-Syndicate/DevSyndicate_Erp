@@ -48,12 +48,12 @@ export function QuotationsTable({ rows }: { rows: Rows }) {
                     </Link>
                   </div>
                 </TableCell>
-                <TableCell className="font-medium">
+                <TableCell className="font-medium whitespace-normal">
                   <Link href={`/finance/quotations/${q.id}`} className="hover:underline">
                     {q.title}
                   </Link>
                 </TableCell>
-                <TableCell>{q.clients?.company_name}</TableCell>
+                <TableCell className="whitespace-normal">{q.clients?.company_name}</TableCell>
                 <TableCell className="tabular-nums">{formatDate(q.quotation_date)}</TableCell>
                 <TableCell className="tabular-nums">{formatDate(q.valid_until)}</TableCell>
                 <TableCell className="text-right tabular-nums">{formatINR(q.grand_total)}</TableCell>
