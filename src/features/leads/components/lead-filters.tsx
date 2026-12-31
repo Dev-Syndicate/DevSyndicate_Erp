@@ -6,12 +6,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LEAD_SOURCES, LEAD_STATUSES, OPEN_STATUSES } from "@/features/leads/schema";
+import { LEAD_SOURCES, OPEN_STATUS_FILTERS } from "@/features/leads/schema";
 import { istToday } from "@/lib/dates";
 import { periodRange } from "@/lib/periods";
 
 const ALL = "all"; // Select items can't have an empty value; the page ignores "all"
-const STATUS_OPTIONS = LEAD_STATUSES.filter((s) => OPEN_STATUSES.includes(s.value));
 const RANGES = [
   { value: "today", label: "Today" },
   { value: "week", label: "This week" },
@@ -64,7 +63,7 @@ export function LeadFilters({ f, users, datesHref }: { f: Filters; users: { id: 
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={ALL}>All statuses</SelectItem>
-                  {STATUS_OPTIONS.map((s) => (
+                  {OPEN_STATUS_FILTERS.map((s) => (
                     <SelectItem key={s.value} value={s.value}>
                       {s.label}
                     </SelectItem>

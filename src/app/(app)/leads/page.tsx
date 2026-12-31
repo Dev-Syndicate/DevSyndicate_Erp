@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/features/auth/queries";
 import { LeadFilters } from "@/features/leads/components/lead-filters";
 import { LeadsTable } from "@/features/leads/components/leads-table";
 import { getLeadUsers, LEAD_VIEWS, listLeads, type LeadView } from "@/features/leads/queries";
-import { LEAD_SOURCES, OPEN_STATUSES, sourceLabel, statusLabel, urlDate } from "@/features/leads/schema";
+import { LEAD_SOURCES, OPEN_STATUS_FILTERS, sourceLabel, statusLabel, urlDate } from "@/features/leads/schema";
 import { formatDate } from "@/lib/dates";
 
 async function Leads({ searchParams }: { searchParams: PageProps<"/leads">["searchParams"] }) {
@@ -18,7 +18,7 @@ async function Leads({ searchParams }: { searchParams: PageProps<"/leads">["sear
   const users = await getLeadUsers().catch(() => []);
   // Anything not on these lists (including the form's "all") means no filter.
   const source = LEAD_SOURCES.find((s) => s.value === raw.source)?.value ?? "";
-  const pickedStatus = OPEN_STATUSES.find((s) => s === raw.status) ?? "";
+  const pickedStatus = OPEN_STATUS_FILTERS.find((s) => s.value === raw.status)?.value ?? "";
   const addedBy = users.find((u) => u.id === raw.added_by);
   const from = urlDate(raw.from);
   const to = urlDate(raw.to);

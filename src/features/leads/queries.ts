@@ -23,7 +23,9 @@ export async function listLeads(
   const supabase = db ?? (await createClient());
   let query = supabase
     .from("leads")
-    .select("id, name, company, email, phone, source, source_detail, status, lost_reason, next_follow_up, follow_up_note, call_attempts", { count: "exact" })
+    .select("id, name, company, email, phone, source, source_detail, status, lost_reason, next_follow_up, follow_up_note, call_attempts, calls:lead_activities(outcome)", { count: "exact" })
+    // Limits the embedded activities to calls; leads without one still list.
+    .not("calls.outcome", "is", null)
     .order("next_follow_up", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
@@ -33,7 +35,10 @@ export async function listLeads(
   if (view === "no_follow_up") query = query.in("status", OPEN_STATUSES).is("next_follow_up", null);
   if (view === "won" || view === "lost") query = query.eq("status", view);
   if (source) query = query.eq("source", source);
-  if (status) query = query.eq("status", status);
+  if (status) query = query.eq("status", status === "not_reached" ? "new" : status);
+  // New = nobody has called yet; Not reached = called, still New.
+  if (status === "new") query = query.is("calls", null);
+  if (status === "not_reached") query = query.not("calls", "is", null);
   if (addedBy) query = query.eq("created_by", addedBy);
   // Dates are IST business days (PRD §8).
   if (from) query = query.gte("created_at", `${from}T00:00:00+05:30`);

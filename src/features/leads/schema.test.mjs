@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { leadSchema, urlDate, websiteEnquirySchema } from "./schema.ts";
+import { leadSchema, shownStatus, urlDate, websiteEnquirySchema } from "./schema.ts";
 
 const lead = (fields) => ({
   name: "Asha", company: "", email: "", phone: "", source: "instagram", source_detail: "", status: "new",
@@ -11,6 +11,14 @@ const errorAt = (fields) => leadSchema.safeParse(lead(fields)).error?.issues.map
 test("only real dates from the URL become filters", () => {
   assert.equal(urlDate("2026-11-09"), "2026-11-09");
   for (const bad of ["2026-13-45", "2026-02-30", "09-11-2026", "", undefined, ["2026-11-09"]]) assert.equal(urlDate(bad), "");
+});
+
+test("a New lead someone has called shows as Not reached; notes don't count", () => {
+  assert.equal(shownStatus("new", []), "new");
+  assert.equal(shownStatus("new", [null]), "new");
+  assert.equal(shownStatus("new", [null, "no_answer"]), "not_reached");
+  assert.equal(shownStatus("new", ["wrong_number"]), "not_reached");
+  assert.equal(shownStatus("contacted", ["no_answer"]), "contacted");
 });
 
 test("an email or phone is enough on any source", () => {

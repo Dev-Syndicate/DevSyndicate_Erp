@@ -43,10 +43,20 @@ export const LOST_REASONS = [
   { value: "other", label: "Other" },
 ] as const;
 
-export type LeadStatus = (typeof LEAD_STATUSES)[number]["value"];
+/** Open statuses as shown and filtered. "Not reached" is a New lead someone has already called; it is never stored (PRD §47). */
+export const OPEN_STATUS_FILTERS = [
+  { value: "new", label: "New" },
+  { value: "not_reached", label: "Not reached" },
+  { value: "contacted", label: "Contacted" },
+  { value: "qualified", label: "Qualified" },
+] as const;
+
+export type LeadStatus = (typeof LEAD_STATUSES)[number]["value"] | "not_reached";
+/** `outcomes`: of the lead's activities; only calls have one. */
+export const shownStatus = (status: string, outcomes: (string | null)[]) => (status === "new" && outcomes.some(Boolean) ? "not_reached" : status);
 const label = (list: readonly { value: string; label: string }[], v: string) => list.find((x) => x.value === v)?.label ?? v;
 export const sourceLabel = (v: string) => label(LEAD_SOURCES, v);
-export const statusLabel = (v: string) => label(LEAD_STATUSES, v);
+export const statusLabel = (v: string) => label([...LEAD_STATUSES, ...OPEN_STATUS_FILTERS], v);
 export const activityLabel = (v: string) => label(ACTIVITY_KINDS, v);
 export const outcomeLabel = (v: string) => label(CALL_OUTCOMES, v);
 export const lostReasonLabel = (v: string) => label(LOST_REASONS, v);

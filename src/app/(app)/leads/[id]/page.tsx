@@ -14,7 +14,7 @@ import { ConvertLeadDialog } from "@/features/leads/components/convert-lead-dial
 import { LeadStatusBadge } from "@/features/leads/components/lead-status-badge";
 import { MarkLostDialog } from "@/features/leads/components/mark-lost-dialog";
 import { getClientOptions, getLead, getLeadUsers } from "@/features/leads/queries";
-import { lostReasonLabel, OPEN_STATUSES, sourceLabel } from "@/features/leads/schema";
+import { lostReasonLabel, OPEN_STATUSES, shownStatus, sourceLabel } from "@/features/leads/schema";
 import { formatDate, istToday } from "@/lib/dates";
 
 async function LeadDetail({ params }: { params: PageProps<"/leads/[id]">["params"] }) {
@@ -62,7 +62,7 @@ async function LeadDetail({ params }: { params: PageProps<"/leads/[id]">["params
     <>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-heading text-2xl font-semibold tracking-tight">{lead.name}</h1>
-        <LeadStatusBadge status={lead.status} />
+        <LeadStatusBadge status={shownStatus(lead.status, lead.lead_activities.map((a) => a.outcome))} />
         <div className="ml-auto flex gap-2">
           {can("leads.update") && !won && (
             <Button variant="outline" asChild>

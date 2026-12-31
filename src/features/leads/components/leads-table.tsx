@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LeadStatusBadge, leadStatusClass } from "@/features/leads/components/lead-status-badge";
 import type { listLeads } from "@/features/leads/queries";
-import { lostReasonLabel, sourceLabel } from "@/features/leads/schema";
+import { lostReasonLabel, shownStatus, sourceLabel } from "@/features/leads/schema";
 import { formatDate, istToday } from "@/lib/dates";
 
 type Rows = Awaited<ReturnType<typeof listLeads>>["rows"];
@@ -35,12 +35,13 @@ export function LeadsTable({ rows, offset = 0 }: { rows: Rows; offset?: number }
             {rows.map((l, i) => {
               // Only open leads and Lost (Bad timing) ones carry a follow-up date.
               const due = !!l.next_follow_up && l.next_follow_up <= today;
+              const status = shownStatus(l.status, l.calls.map((c) => c.outcome));
               return (
                 <TableRow key={l.id}>
                   <TableCell className="text-right text-muted-foreground tabular-nums">{offset + i + 1}</TableCell>
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-3">
-                      <StatusTile icon={UserRoundSearch} className={leadStatusClass(l.status)} />
+                      <StatusTile icon={UserRoundSearch} className={leadStatusClass(status)} />
                       <div className="flex flex-col">
                         <Link href={`/leads/${l.id}`} className="hover:underline">
                           {l.name}
@@ -58,9 +59,10 @@ export function LeadsTable({ rows, offset = 0 }: { rows: Rows; offset?: number }
                   <TableCell className="text-muted-foreground">{sourceLabel(l.source)}</TableCell>
                   <TableCell>
                     <div className="flex flex-col items-start gap-1">
-                      <LeadStatusBadge status={l.status} />
+                      <LeadStatusBadge status={status} />
                       {l.status === "lost" && l.lost_reason && <span className="text-xs text-muted-foreground">{lostReasonLabel(l.lost_reason)}</span>}
                       {!!l.call_attempts && <span className="text-xs text-warning">{l.call_attempts} unanswered</span>}
+                      {status === "not_reached" && l.calls.some((c) => c.outcome === "wrong_number") && <span className="text-xs text-warning">Wrong number</span>}
                     </div>
                   </TableCell>
                   <TableCell className={due ? "text-destructive tabular-nums" : "tabular-nums"}>
